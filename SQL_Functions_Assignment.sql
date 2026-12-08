@@ -1,6 +1,5 @@
 -- SQL Functions Assignment
-CREATE DATABASE IF NOT EXISTS student_performance_db; 
-USE student_performance_db; 
+-- Run in a fresh MySQL 8 practice schema.
 
 CREATE TABLE Student_Performance (
     student_id INT PRIMARY KEY,
@@ -42,17 +41,17 @@ SELECT
 FROM
     Student_Performance
 ORDER BY
-    score_rank;
+    score_rank, student_id;
 
 -- Question 2: Show each student's score and the previous student's score (based on score order).
 SELECT
     name,
     score,
-    LAG(score, 1) OVER (ORDER BY score ASC) AS previous_score
+    LAG(score, 1) OVER (ORDER BY score ASC, student_id) AS previous_score
 FROM
     Student_Performance
 ORDER BY
-    score ASC;
+    score ASC, student_id;
 
 -- Question 3: Convert all student names to uppercase and extract the month name from join_date.
 SELECT
@@ -66,38 +65,38 @@ FROM
 SELECT
     name,
     attendance,
-    LEAD(attendance, 1) OVER (ORDER BY attendance DESC) AS next_attendance
+    LEAD(attendance, 1) OVER (ORDER BY attendance DESC, student_id) AS next_attendance
 FROM
     Student_Performance
 ORDER BY
-    attendance DESC;
+    attendance DESC, student_id;
 
 -- Question 5: Assign students into 4 performance groups using NTILE().
 SELECT
     name,
     score,
-    NTILE(4) OVER (ORDER BY score DESC) AS performance_group
+    NTILE(4) OVER (ORDER BY score DESC, student_id) AS performance_group
 FROM
     Student_Performance
 ORDER BY
-    score DESC;
+    score DESC, student_id;
 
 -- Question 6: For each course, assign a row number based on attendance (highest first).
 SELECT
     name,
     course,
     attendance,
-    ROW_NUMBER() OVER (PARTITION BY course ORDER BY attendance DESC) AS course_attendance_rank
+    ROW_NUMBER() OVER (PARTITION BY course ORDER BY attendance DESC, student_id) AS course_attendance_rank
 FROM
     Student_Performance
 ORDER BY
-    course, attendance DESC;
+    course, attendance DESC, student_id;
 
 -- Question 7: Calculate the number of days each student has been enrolled (from join_date to today).
 SELECT
     name,
     join_date,
-    DATEDIFF('2025-01-01', join_date) AS days_enrolled
+    DATEDIFF(CURRENT_DATE, join_date) AS days_enrolled
 FROM
     Student_Performance;
 
@@ -113,7 +112,7 @@ FROM
 SELECT
     name,
     city,
-    REPLACE(city, 'Mumbai', 'MUM') AS display_city
+    CASE WHEN city = 'Mumbai' THEN 'MUM' ELSE city END AS display_city
 FROM
     Student_Performance;
 
